@@ -8,9 +8,6 @@ Grup 80
 
 - Damla Kundak – Product Owner
 - Esma Eylül Adak – Scrum Master
-- Ali Uzunkulaoğlu – Team Member / Developer
-- Ömer Faruk Ayvaz – Team Member / Developer
-- Zeynep Müderrisoğlu – Team Member / Developer
 
 ## Ürün İsmi
 
