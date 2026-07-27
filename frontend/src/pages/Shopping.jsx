@@ -6,9 +6,13 @@ import {
   deleteShoppingItem,
 } from '../services/supabase';
 import { useAppStore } from '../store/useAppStore';
+import { useToastStore } from '../store/useToastStore';
+
+const BIRIMLER = ['adet', 'gram', 'kg', 'litre', 'ml', 'baş'];
 
 export default function Shopping() {
   const user = useAppStore((s) => s.user);
+  const addToast = useToastStore((s) => s.addToast);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [urunAdi, setUrunAdi] = useState('');
@@ -43,6 +47,7 @@ export default function Shopping() {
       setUrunAdi('');
       setMiktar(1);
       setBirim('adet');
+      addToast('Ürün eklendi');
     } catch (err) {
       console.error('Ürün eklenemedi:', err);
     } finally {
@@ -63,6 +68,7 @@ export default function Shopping() {
     try {
       await deleteShoppingItem(item.id);
       setItems((prev) => prev.filter((it) => it.id !== item.id));
+      addToast('Ürün silindi');
     } catch (err) {
       console.error('Ürün silinemedi:', err);
     }
@@ -72,19 +78,19 @@ export default function Shopping() {
   const bought = items.filter((it) => it.satin_alindi);
 
   return (
-    <div className="max-w-lg">
+    <div className="max-w-lg mx-auto">
       <h1 className="text-2xl font-semibold text-gray-900 mb-6">Alışveriş Listesi</h1>
 
       <form
         onSubmit={handleAdd}
-        className="flex gap-2 mb-6 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm"
+        className="flex flex-wrap gap-2 mb-6 bg-white border border-gray-200 rounded-2xl p-4 shadow-sm"
       >
         <input
           type="text"
           placeholder="Ürün adı"
           value={urunAdi}
           onChange={(e) => setUrunAdi(e.target.value)}
-          className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+          className="flex-1 min-w-[140px] rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
         />
         <input
           type="number"
@@ -94,16 +100,21 @@ export default function Shopping() {
           onChange={(e) => setMiktar(e.target.value)}
           className="w-20 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
         />
-        <input
-          type="text"
+        <select
           value={birim}
           onChange={(e) => setBirim(e.target.value)}
-          className="w-20 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
-        />
+          className="w-24 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+        >
+          {BIRIMLER.map((b) => (
+            <option key={b} value={b}>
+              {b}
+            </option>
+          ))}
+        </select>
         <button
           type="submit"
           disabled={adding}
-          className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors"
+          className="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors"
         >
           Ekle
         </button>

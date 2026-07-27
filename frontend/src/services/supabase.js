@@ -20,6 +20,7 @@ export async function signUp(email, password, isim) {
     return data;
 }
 
+
 export async function signIn(email, password) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;

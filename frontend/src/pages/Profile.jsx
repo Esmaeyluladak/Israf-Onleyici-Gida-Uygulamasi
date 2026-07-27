@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getProfile, updateProfile } from '../services/supabase';
 import { useAppStore } from '../store/useAppStore';
+import { useToastStore } from '../store/useToastStore';
 
 const DIYET_SECENEKLERI = [
   { value: 'normal', label: 'Normal' },
@@ -11,10 +12,10 @@ const DIYET_SECENEKLERI = [
 
 export default function Profile() {
   const user = useAppStore((s) => s.user);
+  const addToast = useToastStore((s) => s.addToast);
   const [form, setForm] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -26,7 +27,6 @@ export default function Profile() {
 
   function handleChange(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
-    setSaved(false);
   }
 
   async function handleSubmit(e) {
@@ -40,7 +40,7 @@ export default function Profile() {
         diyet_tercihi: form.diyet_tercihi,
       });
       setForm(updated);
-      setSaved(true);
+      addToast('Profil güncellendi');
     } catch (err) {
       console.error('Profil kaydedilemedi:', err);
     } finally {
@@ -104,12 +104,6 @@ export default function Profile() {
             ))}
           </select>
         </div>
-
-        {saved && (
-          <p className="text-sm text-green-700 bg-green-50 border border-green-100 rounded-lg px-3 py-2">
-            Profil güncellendi.
-          </p>
-        )}
 
         <button
           type="submit"

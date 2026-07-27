@@ -11,6 +11,7 @@ import Recipes from './pages/Recipes';
 import Shopping from './pages/Shopping';
 import Profile from './pages/Profile';
 import Report from './pages/Report';
+import ToastContainer from './components/ToastContainer';
 
 function App() {
   const setUser = useAppStore((s) => s.setUser);
@@ -29,27 +30,31 @@ function App() {
     return () => listener.subscription.unsubscribe();
   }, [setUser, setLoading]);
 
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
+    return (
+    <>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
-        <Route element={<ProtectedRoute />}>
-          <Route element={<Layout />}>
-            <Route index element={<Navigate to="/fridge" replace />} />
-            <Route path="/fridge" element={<Fridge />} />
-            <Route path="/recipes" element={<Recipes />} />
-            <Route path="/shopping" element={<Shopping />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/report" element={<Report />} />
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route index element={<Navigate to="/fridge" replace />} />
+              <Route path="/fridge" element={<Fridge />} />
+              <Route path="/recipes" element={<Recipes />} />
+              <Route path="/shopping" element={<Shopping />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/report" element={<Report />} />
+            </Route>
           </Route>
-        </Route>
 
-        <Route path="*" element={<Navigate to="/fridge" replace />} />
-      </Routes>
-    </BrowserRouter>
+          <Route path="*" element={<Navigate to="/fridge" replace />} />
+        </Routes>
+      </BrowserRouter>
+      <ToastContainer />
+    </>
   );
+
 }
 
 export default App;

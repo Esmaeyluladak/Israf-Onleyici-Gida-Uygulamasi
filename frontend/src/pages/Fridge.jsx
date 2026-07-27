@@ -6,6 +6,8 @@ import {
   deleteFridgeItem,
 } from '../services/supabase';
 import { useAppStore } from '../store/useAppStore';
+import { useToastStore } from '../store/useToastStore';
+
 
 const KATEGORILER = [
   'Süt Ürünleri',
@@ -52,6 +54,7 @@ const emptyForm = {
 
 export default function Fridge() {
   const user = useAppStore((s) => s.user);
+  const addToast = useToastStore((s) => s.addToast);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalItem, setModalItem] = useState(null); // { ...emptyForm } for add, or existing item for edit
@@ -78,6 +81,7 @@ export default function Fridge() {
     }).length,
     [items]
   );
+  
 
   const grouped = useMemo(() => {
     const map = {};
@@ -108,6 +112,8 @@ export default function Fridge() {
         const created = await addFridgeItem(user.id, payload);
         setItems((prev) => [...prev, created]);
       }
+      
+      addToast(modalItem.id ? 'Ürün güncellendi' : 'Ürün eklendi');
       setModalItem(null);
     } catch (err) {
       console.error('Ürün kaydedilemedi:', err);
@@ -121,6 +127,7 @@ export default function Fridge() {
     try {
       await deleteFridgeItem(deleteTarget.id);
       setItems((prev) => prev.filter((it) => it.id !== deleteTarget.id));
+      addToast('Ürün silindi');
       setDeleteTarget(null);
     } catch (err) {
       console.error('Ürün silinemedi:', err);
@@ -141,7 +148,7 @@ export default function Fridge() {
         </button>
       </div>
 
-      {expiringCount > 0 && (
+                {expiringCount > 0 && (
         <div className="mb-6 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
           {expiringCount} ürünün süresi yaklaşıyor
         </div>
