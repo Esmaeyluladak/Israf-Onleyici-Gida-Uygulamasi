@@ -3,6 +3,7 @@ import {
   getShoppingList,
   addShoppingItem,
   markShoppingItemBought,
+  unmarkShoppingItemBought,
   deleteShoppingItem,
 } from '../services/supabase';
 import { useAppStore } from '../store/useAppStore';
@@ -57,7 +58,9 @@ export default function Shopping() {
 
   async function handleToggleBought(item) {
     try {
-      const updated = await markShoppingItemBought(item.id);
+      const updated = item.satin_alindi
+        ? await unmarkShoppingItemBought(item.id)
+        : await markShoppingItemBought(item.id);
       setItems((prev) => prev.map((it) => (it.id === updated.id ? updated : it)));
     } catch (err) {
       console.error('Ürün güncellenemedi:', err);

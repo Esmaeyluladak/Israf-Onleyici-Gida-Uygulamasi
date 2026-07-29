@@ -52,6 +52,10 @@ SmartPlate AI'ın temel amacı; gıda israfını azaltmak, kullanıcıların bü
 
 https://github.com/users/Esmaeyluladak/projects/1/views/1
 
+## Canlı Demo
+
+https://frontend-pi-nine-40.vercel.app
+
 ---
 
 # Sprint 1

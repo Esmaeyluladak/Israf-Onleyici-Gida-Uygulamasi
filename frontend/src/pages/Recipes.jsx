@@ -18,11 +18,11 @@ export default function Recipes() {
   const [errorMsg, setErrorMsg] = useState('');
   const [selected, setSelected] = useState(null);
 
-  async function fetchRecipes() {
+  async function fetchRecipes(forceNew = false) {
     setLoading(true);
     setErrorMsg('');
     try {
-      const data = await generateRecipesForUser(user.id);
+      const data = await generateRecipesForUser(user.id, { skipCache: forceNew });
       setRecipes(data);
     } catch (err) {
       console.error('Tarif önerisi alınamadı:', err);
@@ -42,7 +42,7 @@ export default function Recipes() {
         <h1 className="text-2xl font-semibold text-gray-900">Tarifler</h1>
         {recipes && !loading && (
           <button
-            onClick={fetchRecipes}
+            onClick={() => fetchRecipes(true)}
             className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors"
           >
             Başka Öneri
@@ -58,7 +58,7 @@ export default function Recipes() {
           <p className="text-gray-900 font-medium mb-1">Buzdolabındaki ürünlerden tarif öner</p>
           <p className="text-gray-500 text-sm mb-4">AI, buzdolabındaki malzemelere göre 3 tarif önerecek.</p>
           <button
-            onClick={fetchRecipes}
+            onClick={() => fetchRecipes()}
             className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors"
           >
             Tarif Öner
@@ -82,7 +82,7 @@ export default function Recipes() {
         <div className="bg-red-50 border border-red-100 rounded-2xl p-6 text-center">
           <p className="text-sm text-red-700 mb-3">{errorMsg}</p>
           <button
-            onClick={fetchRecipes}
+            onClick={() => fetchRecipes()}
             className="text-sm font-medium text-red-700 underline hover:no-underline"
           >
             Tekrar dene

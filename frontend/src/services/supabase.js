@@ -152,10 +152,90 @@ export async function markShoppingItemBought(itemId) {
     return data;
 }
 
+/** "Satın alındı" işaretini geri alır — ürünü tekrar bekleyenler listesine taşır. */
+export async function unmarkShoppingItemBought(itemId) {
+    const { data, error } = await supabase
+        .from('shopping_list')
+        .update({ satin_alindi: false })
+        .eq('id', itemId)
+        .select()
+        .single();
+    if (error) throw error;
+    return data;
+}
+
 export async function deleteShoppingItem(itemId) {
     const { error } = await supabase
         .from('shopping_list')
         .delete()
         .eq('id', itemId);
     if (error) throw error;
+}
+
+/** Alışveriş listesindeki bir ürünü "satın alındı" işaretler ve buzdolabına ekler. */
+export async function markShoppingItemBoughtAndAddToFridge(userId, item) {
+    const updated = await markShoppingItemBought(item.id);
+    const fridgeItem = await addFridgeItem(userId, {
+        urun_adi: item.urun_adi,
+        miktar: item.miktar,
+        birim: item.birim,
+        kategori: 'Diğer',
+        son_kullanma_tarihi: null,
+    });
+    return { updated, fridgeItem };
+}
+
+// ── RAPORLAMA ─────────────────────────────────────────────────────────────────
+
+/**
+ * Buzdolabı israf riski ve aylık özet raporu (mevcut durum anlık görüntüsü).
+ * Not: Şemada silinen/tüketilen ürünlerin geçmişi tutulmadığı için gerçek
+ * "zaman içinde israf edilen ürün" analizi yapılamıyor — bu rapor bunun yerine
+ * hâlâ dolaptaki, süresi geçmiş/geçmek üzere olan ürünleri israf RİSKİ olarak raporlar.
+ */
+export async function getFridgeReport(userId) {
+    const items = await getFridgeItems(userId);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let suresiGecmisUrun = 0;
+    let yakindaBozulacakUrun = 0;
+    const kategoriDagilimi = {};
+
+    for (const item of items) {
+        kategoriDagilimi[item.kategori] = (kategoriDagilimi[item.kategori] ?? 0) + 1;
+
+        if (!item.son_kullanma_tarihi) continue;
+        const target = new Date(item.son_kullanma_tarihi);
+        const days = Math.round((target - today) / (1000 * 60 * 60 * 24));
+        if (days < 0) suresiGecmisUrun++;
+        else if (days <= 3) yakindaBozulacakUrun++;
+    }
+
+    const buAyBaslangic = new Date(today.getFullYear(), today.getMonth(), 1);
+    const buAyEklenenUrun = items.filter((item) => new Date(item.created_at) >= buAyBaslangic).length;
+
+    return {
+        toplamUrun: items.length,
+        suresiGecmisUrun,
+        yakindaBozulacakUrun,
+        kategoriDagilimi,
+        buAyEklenenUrun,
+    };
+}
+
+/**
+ * Tasarruf istatistiği: alışveriş listesinden planlı şekilde "satın alındı"
+ * işaretlenen ürün sayısı. Şemada fiyat bilgisi tutulmadığı için parasal
+ * tasarruf hesaplanamıyor — bu sayı, plansız/gereksiz alışverişi önleyen
+ * "planlı alışveriş" davranışının bir vekil (proxy) göstergesidir.
+ */
+export async function getSavingsStats(userId) {
+    const shoppingList = await getShoppingList(userId);
+    const satinAlinan = shoppingList.filter((item) => item.satin_alindi);
+
+    return {
+        planliAlisverisSayisi: satinAlinan.length,
+        bekleyenUrunSayisi: shoppingList.length - satinAlinan.length,
+    };
 }

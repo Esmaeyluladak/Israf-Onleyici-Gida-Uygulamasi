@@ -145,12 +145,36 @@ export function parseRecipeResponse(geminiJson) {
     return recipes;
 }
 
+// ── ÖNBELLEK ──────────────────────────────────────────────────────────────────
+
+const CACHE_TTL_MS = 10 * 60 * 1000; // 10 dakika
+
+const recipeCache = new Map();
+
+function getCachedRecipes(key) {
+    const entry = recipeCache.get(key);
+    if (!entry) return null;
+    if (Date.now() - entry.timestamp > CACHE_TTL_MS) {
+        recipeCache.delete(key);
+        return null;
+    }
+    return entry.recipes;
+}
+
+/** Test/manuel geçersiz kılma için tarif önbelleğini tamamen temizler. */
+export function clearRecipeCache() {
+    recipeCache.clear();
+}
+
 // ── ANA FONKSİYON ─────────────────────────────────────────────────────────────
 
 /**
  * Verilen buzdolabı malzemelerinden Gemini kullanarak tarif önerileri üretir.
+ * Aynı malzeme listesi + seçenekler için 10 dakika içinde tekrar çağrılırsa
+ * önbellekten döner (Gemini'ye tekrar istek atılmaz). `options.skipCache: true`
+ * ile önbellek atlanıp her zaman yeni bir öneri istenebilir (ör. "Başka Öneri").
  * @param {Array} fridgeItems - { urun_adi, miktar, birim } şeklinde ürün listesi.
- * @param {Object} options - { expiringItems, diyetTercihi, kaloriHedefi, gunlukYakitKalori, timeoutMs }
+ * @param {Object} options - { expiringItems, diyetTercihi, kaloriHedefi, gunlukYakitKalori, timeoutMs, skipCache }
  * @returns {Promise<Array>} { ad, malzeme, süre, kalori, adımlar } şeklinde tarif dizisi.
  */
 export async function generateRecipes(fridgeItems, options = {}) {
@@ -162,6 +186,12 @@ export async function generateRecipes(fridgeItems, options = {}) {
     }
 
     const prompt = buildPrompt(fridgeItems, options);
+
+    if (!options.skipCache) {
+        const cached = getCachedRecipes(prompt);
+        if (cached) return cached;
+    }
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 
@@ -197,7 +227,9 @@ export async function generateRecipes(fridgeItems, options = {}) {
     }
 
     const json = await res.json();
-    return parseRecipeResponse(json);
+    const recipes = parseRecipeResponse(json);
+    recipeCache.set(prompt, { recipes, timestamp: Date.now() });
+    return recipes;
 }
 
 /**
