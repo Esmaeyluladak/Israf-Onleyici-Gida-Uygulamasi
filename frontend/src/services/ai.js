@@ -3,7 +3,7 @@ import { getFridgeItems, getExpiringItems, getProfile } from './supabase';
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 const GEMINI_MODEL = 'gemini-3.6-flash';
 const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
-const DEFAULT_TIMEOUT_MS = 15000;
+const DEFAULT_TIMEOUT_MS = 30000;
 
 const RECIPE_COUNT = 3;
 
@@ -177,23 +177,16 @@ export function clearRecipeCache() {
  * @param {Object} options - { expiringItems, diyetTercihi, kaloriHedefi, gunlukYakitKalori, timeoutMs, skipCache }
  * @returns {Promise<Array>} { ad, malzeme, süre, kalori, adımlar } şeklinde tarif dizisi.
  */
-export async function generateRecipes(fridgeItems, options = {}) {
-    if (!GEMINI_API_KEY) {
-        throw new AIServiceError('VITE_GEMINI_API_KEY tanımlı değil', 'API_ERROR');
-    }
-    if (!fridgeItems || fridgeItems.length === 0) {
-        throw new AIServiceError('Tarif önerisi için buzdolabında ürün bulunmalı', 'EMPTY_RESPONSE');
-    }
+const RETRYABLE_STATUS = 503; // Gemini "model şu anda yoğun talep görüyor / UNAVAILABLE"
+const RETRY_DELAY_MS = 1200;
 
-    const prompt = buildPrompt(fridgeItems, options);
+function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-    if (!options.skipCache) {
-        const cached = getCachedRecipes(prompt);
-        if (cached) return cached;
-    }
-
+async function requestGemini(prompt, timeoutMs) {
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     let res;
     try {
@@ -226,7 +219,39 @@ export async function generateRecipes(fridgeItems, options = {}) {
         throw new AIServiceError('AI servisi hata döndürdü', 'API_ERROR', { status: res.status, body: body.slice(0, 500) });
     }
 
-    const json = await res.json();
+    return res.json();
+}
+
+export async function generateRecipes(fridgeItems, options = {}) {
+    if (!GEMINI_API_KEY) {
+        throw new AIServiceError('VITE_GEMINI_API_KEY tanımlı değil', 'API_ERROR');
+    }
+    if (!fridgeItems || fridgeItems.length === 0) {
+        throw new AIServiceError('Tarif önerisi için buzdolabında ürün bulunmalı', 'EMPTY_RESPONSE');
+    }
+
+    const prompt = buildPrompt(fridgeItems, options);
+
+    if (!options.skipCache) {
+        const cached = getCachedRecipes(prompt);
+        if (cached) return cached;
+    }
+
+    const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+    let json;
+    try {
+        json = await requestGemini(prompt, timeoutMs);
+    } catch (e) {
+        // Gemini'nin geçici "model aşırı yüklü" (503) hatasında bir kez daha dene.
+        if (e.code === 'API_ERROR' && e.details?.status === RETRYABLE_STATUS) {
+            await wait(RETRY_DELAY_MS);
+            json = await requestGemini(prompt, timeoutMs);
+        } else {
+            throw e;
+        }
+    }
+
     const recipes = parseRecipeResponse(json);
     recipeCache.set(prompt, { recipes, timestamp: Date.now() });
     return recipes;

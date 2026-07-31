@@ -23,14 +23,16 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-svh flex flex-col bg-gray-50">
-      <header className="sticky top-0 z-10 bg-white/80 backdrop-blur border-b border-gray-200">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-4">
-          <NavLink to="/fridge" className="flex items-center gap-2 font-semibold text-lg text-gray-900">
-            <span className="w-7 h-7 rounded-lg bg-purple-600 text-white text-sm flex items-center justify-center">
+    <div className="min-h-svh flex flex-col">
+      <header className="sticky top-0 z-10 bg-paper/90 backdrop-blur border-b border-line">
+        <div className="max-w-6xl mx-auto flex items-center justify-between px-4 sm:px-6 py-3.5">
+          <NavLink to="/fridge" className="flex items-center gap-2.5">
+            <span className="w-8 h-8 rounded-full bg-basil text-paper-card text-sm flex items-center justify-center ring-1 ring-basil-deep">
               🍽
             </span>
-            SmartPlate AI
+            <span className="font-display text-[1.35rem] leading-none text-ink tracking-tight">
+              SmartPlate <span className="text-basil">AI</span>
+            </span>
           </NavLink>
 
           <nav className="hidden md:flex items-center gap-1 text-sm">
@@ -39,10 +41,10 @@ export default function Layout() {
                 key={link.to}
                 to={link.to}
                 className={({ isActive }) =>
-                  `px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  `px-3 py-1.5 rounded-full font-medium transition-colors ${
                     isActive
-                      ? 'bg-purple-50 text-purple-700'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                      ? 'bg-basil-light text-basil-deep'
+                      : 'text-ink-soft hover:text-ink hover:bg-paper-hover'
                   }`
                 }
               >
@@ -51,7 +53,7 @@ export default function Layout() {
             ))}
             <button
               onClick={handleLogout}
-              className="ml-2 px-3 py-1.5 rounded-lg font-medium text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+              className="ml-2 px-3 py-1.5 rounded-full font-medium text-ink-faint hover:text-tomato hover:bg-tomato-light transition-colors"
             >
               Çıkış
             </button>
@@ -59,7 +61,7 @@ export default function Layout() {
 
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg text-ink-soft hover:bg-paper-hover"
             aria-label="Menü"
           >
             {menuOpen ? '✕' : '☰'}
@@ -67,7 +69,7 @@ export default function Layout() {
         </div>
 
         {menuOpen && (
-          <nav className="md:hidden border-t border-gray-200 px-4 py-2 flex flex-col">
+          <nav className="md:hidden border-t border-line px-4 py-2 flex flex-col">
             {NAV_LINKS.map((link) => (
               <NavLink
                 key={link.to}
@@ -76,8 +78,8 @@ export default function Layout() {
                 className={({ isActive }) =>
                   `px-3 py-2.5 rounded-lg font-medium text-sm transition-colors ${
                     isActive
-                      ? 'bg-purple-50 text-purple-700'
-                      : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                      ? 'bg-basil-light text-basil-deep'
+                      : 'text-ink-soft hover:text-ink hover:bg-paper-hover'
                   }`
                 }
               >
@@ -89,7 +91,7 @@ export default function Layout() {
                 setMenuOpen(false);
                 handleLogout();
               }}
-              className="text-left px-3 py-2.5 rounded-lg font-medium text-sm text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+              className="text-left px-3 py-2.5 rounded-lg font-medium text-sm text-ink-faint hover:text-tomato hover:bg-tomato-light transition-colors"
             >
               Çıkış
             </button>

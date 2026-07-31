@@ -48,54 +48,54 @@ export default function Profile() {
     }
   }
 
-  if (loading) return <p className="text-gray-500">Yükleniyor...</p>;
-  if (!form) return <p className="text-gray-500">Profil bulunamadı.</p>;
+  if (loading) return <p className="text-ink-faint">Yükleniyor...</p>;
+  if (!form) return <p className="text-ink-faint">Profil bulunamadı.</p>;
 
   return (
     <div className="max-w-md">
-      <h1 className="text-2xl font-semibold text-gray-900 mb-6">Profil</h1>
+      <h1 className="font-display text-2xl text-ink mb-6">Profil</h1>
 
-      <form onSubmit={handleSubmit} className="space-y-4 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
+      <form onSubmit={handleSubmit} className="space-y-4 bg-paper-card border border-line rounded-2xl p-6 shadow-sm">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">İsim</label>
+          <label className="block text-sm font-medium text-ink-soft mb-1">İsim</label>
           <input
             type="text"
             required
             value={form.isim ?? ''}
             onChange={(e) => handleChange('isim', e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Günlük Kalori Hedefi</label>
+          <label className="block text-sm font-medium text-ink-soft mb-1">Günlük Kalori Hedefi</label>
           <input
             type="number"
             min="0"
             required
             value={form.kalori_hedefi ?? ''}
             onChange={(e) => handleChange('kalori_hedefi', e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Bugün Yakılan Kalori</label>
+          <label className="block text-sm font-medium text-ink-soft mb-1">Bugün Yakılan Kalori</label>
           <input
             type="number"
             min="0"
             value={form.gunluk_yakit_kalori ?? ''}
             onChange={(e) => handleChange('gunluk_yakit_kalori', e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Diyet Tercihi</label>
+          <label className="block text-sm font-medium text-ink-soft mb-1">Diyet Tercihi</label>
           <select
             value={form.diyet_tercihi ?? 'normal'}
             onChange={(e) => handleChange('diyet_tercihi', e.target.value)}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
           >
             {DIYET_SECENEKLERI.map((opt) => (
               <option key={opt.value} value={opt.value}>
@@ -108,7 +108,7 @@ export default function Profile() {
         <button
           type="submit"
           disabled={saving}
-          className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg py-2.5 transition-colors"
+          className="w-full bg-basil hover:bg-basil-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
         >
           {saving ? 'Kaydediliyor...' : 'Kaydet'}
         </button>

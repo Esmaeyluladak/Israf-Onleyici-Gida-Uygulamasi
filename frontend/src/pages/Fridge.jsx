@@ -8,7 +8,6 @@ import {
 import { useAppStore } from '../store/useAppStore';
 import { useToastStore } from '../store/useToastStore';
 
-
 const KATEGORILER = [
   'Süt Ürünleri',
   'Sebze',
@@ -31,17 +30,45 @@ function daysUntil(dateStr) {
 }
 
 function bandClasses(days) {
-  if (days === null) return 'border-gray-200 bg-white';
-  if (days <= 3) return 'border-red-300 bg-red-50';
-  if (days <= 7) return 'border-yellow-300 bg-yellow-50';
-  return 'border-green-300 bg-green-50';
+  if (days === null) return 'border-line bg-paper-card';
+  if (days <= 3) return 'border-tomato/30 bg-tomato-light';
+  if (days <= 7) return 'border-saffron/30 bg-saffron-light';
+  return 'border-line bg-paper-card';
 }
 
-function dotClasses(days) {
-  if (days === null) return 'bg-gray-300';
-  if (days <= 3) return 'bg-red-500';
-  if (days <= 7) return 'bg-yellow-500';
-  return 'bg-green-500';
+/** Ürünün son kullanma tarihini, bakkal etiketi gibi damgalanmış bir rozette gösterir. */
+function StampBadge({ days }) {
+  if (days === null) {
+    return (
+      <div className="shrink-0 -rotate-6 w-14 h-14 rounded-full border-2 border-dashed border-ink-faint/50 bg-paper-card flex flex-col items-center justify-center leading-none text-ink-faint">
+        <span className="font-mono text-[8px] tracking-wide">SKT</span>
+        <span className="font-mono text-[8px] tracking-wide">YOK</span>
+      </div>
+    );
+  }
+
+  const toneClasses =
+    days <= 3 ? 'border-tomato text-tomato' : days <= 7 ? 'border-saffron text-saffron-deep' : 'border-basil text-basil-deep';
+
+  let big = String(days);
+  let small = 'GÜN';
+  if (days < 0) {
+    big = '✕';
+    small = 'GEÇTİ';
+  } else if (days === 0) {
+    big = '0';
+    small = 'BUGÜN';
+  }
+
+  return (
+    <div
+      className={`shrink-0 -rotate-6 w-14 h-14 rounded-full border-2 border-dashed bg-paper-card flex flex-col items-center justify-center leading-none ${toneClasses}`}
+      title={days < 0 ? 'Süresi geçti' : days === 0 ? 'Bugün son gün' : `${days} gün kaldı`}
+    >
+      <span className="font-mono font-semibold text-lg">{big}</span>
+      <span className="font-mono text-[8px] tracking-wide mt-0.5">{small}</span>
+    </div>
+  );
 }
 
 const emptyForm = {
@@ -61,11 +88,6 @@ export default function Fridge() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!user) return;
-    loadItems();
-  }, [user]);
-
   function loadItems() {
     setLoading(true);
     getFridgeItems(user.id)
@@ -74,6 +96,13 @@ export default function Fridge() {
       .finally(() => setLoading(false));
   }
 
+  useEffect(() => {
+    if (!user) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadItems();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
   const expiringCount = useMemo(
     () => items.filter((it) => {
       const d = daysUntil(it.son_kullanma_tarihi);
@@ -81,7 +110,6 @@ export default function Fridge() {
     }).length,
     [items]
   );
-  
 
   const grouped = useMemo(() => {
     const map = {};
@@ -112,7 +140,7 @@ export default function Fridge() {
         const created = await addFridgeItem(user.id, payload);
         setItems((prev) => [...prev, created]);
       }
-      
+
       addToast(modalItem.id ? 'Ürün güncellendi' : 'Ürün eklendi');
       setModalItem(null);
     } catch (err) {
@@ -139,37 +167,39 @@ export default function Fridge() {
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold text-gray-900">Buzdolabı</h1>
+        <h1 className="font-display text-2xl text-ink">Buzdolabı</h1>
         <button
           onClick={() => setModalItem({ ...emptyForm })}
-          className="bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium rounded-lg px-4 py-2 transition-colors"
+          className="bg-basil hover:bg-basil-deep text-paper-card text-sm font-medium rounded-lg px-4 py-2 transition-colors"
         >
           + Ürün Ekle
         </button>
       </div>
 
-                {expiringCount > 0 && (
-        <div className="mb-6 text-sm text-red-700 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+      {expiringCount > 0 && (
+        <div className="mb-6 text-sm text-tomato-deep bg-tomato-light border border-tomato/25 rounded-lg px-4 py-3">
           {expiringCount} ürünün süresi yaklaşıyor
         </div>
       )}
 
       {loading ? (
-        <p className="text-gray-500">Yükleniyor...</p>
+        <p className="text-ink-faint">Yükleniyor...</p>
       ) : items.length === 0 ? (
-        <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
-          <div className="w-12 h-12 rounded-full bg-purple-50 text-2xl flex items-center justify-center mx-auto mb-4">
+        <div className="bg-paper-card border border-line rounded-2xl p-12 text-center">
+          <div className="w-12 h-12 rounded-full bg-basil-light text-2xl flex items-center justify-center mx-auto mb-4">
             🧊
           </div>
-          <p className="text-gray-900 font-medium mb-1">Buzdolabınız boş</p>
-          <p className="text-gray-500 text-sm">Ürün eklemek için sağ üstteki butonu kullanın.</p>
+          <p className="text-ink font-medium mb-1">Buzdolabınız boş</p>
+          <p className="text-ink-faint text-sm">Ürün eklemek için sağ üstteki butonu kullanın.</p>
         </div>
       ) : (
         <div className="space-y-8">
           {grouped.map(([kategori, groupItems]) => (
             <section key={kategori}>
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
+              <h2 className="flex items-center gap-2 text-xs font-semibold text-ink-soft uppercase tracking-[0.14em] mb-3">
+                <span className="w-4 border-t border-line" />
                 {kategori}
+                <span className="flex-1 border-t border-line" />
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {groupItems.map((item) => {
@@ -177,40 +207,29 @@ export default function Fridge() {
                   return (
                     <div
                       key={item.id}
-                      className={`rounded-xl border p-4 flex items-start justify-between gap-2 ${bandClasses(days)}`}
+                      className={`rounded-xl border p-4 flex items-start justify-between gap-3 ${bandClasses(days)}`}
                     >
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={`w-2 h-2 rounded-full ${dotClasses(days)}`} />
-                          <p className="font-medium text-gray-900">{item.urun_adi}</p>
-                        </div>
-                        <p className="text-sm text-gray-600">
+                      <div className="min-w-0">
+                        <p className="font-medium text-ink truncate">{item.urun_adi}</p>
+                        <p className="text-sm text-ink-soft font-mono">
                           {item.miktar} {item.birim}
                         </p>
-                        {item.son_kullanma_tarihi && (
-                          <p className="text-xs text-gray-500 mt-1">
-                            {days < 0
-                              ? 'Süresi geçti'
-                              : days === 0
-                              ? 'Bugün son gün'
-                              : `${days} gün kaldı`}
-                          </p>
-                        )}
+                        <div className="flex flex-col gap-1 text-xs mt-3">
+                          <button
+                            onClick={() => setModalItem(item)}
+                            className="text-left text-ink-faint hover:text-basil-deep"
+                          >
+                            Düzenle
+                          </button>
+                          <button
+                            onClick={() => setDeleteTarget(item)}
+                            className="text-left text-ink-faint hover:text-tomato"
+                          >
+                            Sil
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex flex-col gap-1 text-xs">
-                        <button
-                          onClick={() => setModalItem(item)}
-                          className="text-gray-500 hover:text-purple-600"
-                        >
-                          Düzenle
-                        </button>
-                        <button
-                          onClick={() => setDeleteTarget(item)}
-                          className="text-gray-500 hover:text-red-600"
-                        >
-                          Sil
-                        </button>
-                      </div>
+                      <StampBadge days={days} />
                     </div>
                   );
                 })}
@@ -221,26 +240,26 @@ export default function Fridge() {
       )}
 
       {modalItem && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-10">
-          <div className="w-full max-w-sm bg-white rounded-2xl shadow-lg p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">
+        <div className="fixed inset-0 bg-ink/40 flex items-center justify-center px-4 z-10">
+          <div className="w-full max-w-sm bg-paper-card rounded-2xl shadow-lg p-6">
+            <h2 className="font-display text-lg text-ink mb-4">
               {modalItem.id ? 'Ürünü Düzenle' : 'Ürün Ekle'}
             </h2>
             <form onSubmit={handleSave} className="space-y-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Ürün Adı</label>
+                <label className="block text-sm font-medium text-ink-soft mb-1">Ürün Adı</label>
                 <input
                   type="text"
                   required
                   value={modalItem.urun_adi}
                   onChange={(e) => setModalItem((f) => ({ ...f, urun_adi: e.target.value }))}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Miktar</label>
+                  <label className="block text-sm font-medium text-ink-soft mb-1">Miktar</label>
                   <input
                     type="number"
                     min="0"
@@ -248,15 +267,15 @@ export default function Fridge() {
                     required
                     value={modalItem.miktar}
                     onChange={(e) => setModalItem((f) => ({ ...f, miktar: e.target.value }))}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Birim</label>
+                  <label className="block text-sm font-medium text-ink-soft mb-1">Birim</label>
                   <select
                     value={modalItem.birim}
                     onChange={(e) => setModalItem((f) => ({ ...f, birim: e.target.value }))}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
                   >
                     {BIRIMLER.map((b) => (
                       <option key={b} value={b}>
@@ -268,11 +287,11 @@ export default function Fridge() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Kategori</label>
+                <label className="block text-sm font-medium text-ink-soft mb-1">Kategori</label>
                 <select
                   value={modalItem.kategori}
                   onChange={(e) => setModalItem((f) => ({ ...f, kategori: e.target.value }))}
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
                 >
                   {KATEGORILER.map((k) => (
                     <option key={k} value={k}>
@@ -283,14 +302,14 @@ export default function Fridge() {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Son Kullanma Tarihi</label>
+                <label className="block text-sm font-medium text-ink-soft mb-1">Son Kullanma Tarihi</label>
                 <input
                   type="date"
                   value={modalItem.son_kullanma_tarihi ?? ''}
                   onChange={(e) =>
                     setModalItem((f) => ({ ...f, son_kullanma_tarihi: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
                 />
               </div>
 
@@ -298,14 +317,14 @@ export default function Fridge() {
                 <button
                   type="button"
                   onClick={() => setModalItem(null)}
-                  className="flex-1 text-sm font-medium rounded-lg py-2.5 border border-gray-300 text-gray-700 hover:bg-gray-50"
+                  className="flex-1 text-sm font-medium rounded-lg py-2.5 border border-line text-ink-soft hover:bg-paper-hover"
                 >
                   Vazgeç
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg py-2.5 transition-colors"
+                  className="flex-1 bg-basil hover:bg-basil-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
                 >
                   {saving ? 'Kaydediliyor...' : 'Kaydet'}
                 </button>
@@ -316,23 +335,23 @@ export default function Fridge() {
       )}
 
       {deleteTarget && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center px-4 z-10">
-          <div className="w-full max-w-sm bg-white rounded-2xl shadow-lg p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-2">Ürünü sil</h2>
-            <p className="text-sm text-gray-600 mb-6">
+        <div className="fixed inset-0 bg-ink/40 flex items-center justify-center px-4 z-10">
+          <div className="w-full max-w-sm bg-paper-card rounded-2xl shadow-lg p-6">
+            <h2 className="font-display text-lg text-ink mb-2">Ürünü sil</h2>
+            <p className="text-sm text-ink-soft mb-6">
               "{deleteTarget.urun_adi}" ürününü silmek istediğine emin misin?
             </p>
             <div className="flex gap-2">
               <button
                 onClick={() => setDeleteTarget(null)}
-                className="flex-1 text-sm font-medium rounded-lg py-2.5 border border-gray-300 text-gray-700 hover:bg-gray-50"
+                className="flex-1 text-sm font-medium rounded-lg py-2.5 border border-line text-ink-soft hover:bg-paper-hover"
               >
                 Vazgeç
               </button>
               <button
                 onClick={handleDelete}
                 disabled={saving}
-                className="flex-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white text-sm font-medium rounded-lg py-2.5 transition-colors"
+                className="flex-1 bg-tomato hover:bg-tomato-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
               >
                 {saving ? 'Siliniyor...' : 'Sil'}
               </button>

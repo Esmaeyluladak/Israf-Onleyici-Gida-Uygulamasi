@@ -37,7 +37,7 @@ await generateRecipes(fridgeItems, {
   diyetTercihi,         // 'normal' | 'vegan' | 'vejetaryen' | 'glutensiz'
   kaloriHedefi,          // number
   gunlukYakitKalori,     // number
-  timeoutMs,             // opsiyonel, varsayılan 15000
+  timeoutMs,             // opsiyonel, varsayılan 30000
 });
 ```
 

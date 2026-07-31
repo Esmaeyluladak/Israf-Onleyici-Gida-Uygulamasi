@@ -1,8 +1,8 @@
 import { useToastStore } from '../store/useToastStore';
 
 const TYPE_STYLES = {
-  success: 'bg-gray-900 text-white',
-  error: 'bg-red-600 text-white',
+  success: 'bg-ink text-paper-card',
+  error: 'bg-tomato text-paper-card',
 };
 
 export default function ToastContainer() {

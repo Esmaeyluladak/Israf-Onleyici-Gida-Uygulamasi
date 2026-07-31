@@ -1,6 +1,41 @@
 @import "tailwindcss";
 
+@theme {
+  /* Kiler/buzdolabı paleti — gıda pigmentlerinden: kraft kağıdı, taze fesleğen,
+     domates ve safran. Tazelik bandı (yeşil/sarı/kırmızı) ile aynı renk dili. */
+  --color-paper: #f1efe2;
+  --color-paper-card: #fbfaf3;
+  --color-paper-hover: #eae6d6;
+
+  --color-ink: #23261f;
+  --color-ink-soft: #52564a;
+  --color-ink-faint: #5f6350;
+
+  --color-line: #dad6c3;
+
+  --color-basil: #33513b;
+  --color-basil-deep: #223528;
+  --color-basil-light: #e4e9dc;
+
+  --color-tomato: #c1442d;
+  --color-tomato-deep: #9a3521;
+  --color-tomato-light: #f5e1db;
+
+  --color-saffron: #c98a25;
+  --color-saffron-deep: #8a5d17;
+  --color-saffron-light: #f6ecd6;
+
+  --font-display: "Fraunces", ui-serif, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
 body {
   margin: 0;
   min-height: 100svh;
+  font-family: var(--font-sans);
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(35, 38, 31, 0.05) 1px, transparent 0);
+  background-size: 22px 22px;
 }

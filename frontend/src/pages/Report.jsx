@@ -1,9 +1,9 @@
 export default function Report() {
   return (
     <div>
-      <h1 className="text-2xl font-semibold text-gray-900 mb-6">Rapor</h1>
-      <div className="bg-white border border-gray-200 rounded-2xl p-8 text-center">
-        <p className="text-gray-500 text-sm">
+      <h1 className="font-display text-2xl text-ink mb-6">Rapor</h1>
+      <div className="bg-paper-card border border-line rounded-2xl p-8 text-center">
+        <p className="text-ink-faint text-sm">
           İsraf ve tasarruf grafikleri, raporlama sorguları hazır olduğunda burada gösterilecek.
         </p>
       </div>

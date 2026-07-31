@@ -103,4 +103,24 @@ describe('ai.js — diyet + kalori senaryoları', () => {
             generateRecipes(fridgeItems, { diyetTercihi: 'vegan', kaloriHedefi: 2000 })
         ).rejects.toMatchObject({ code: 'PARSE_ERROR' });
     });
+
+    it('Senaryo 6: Gemini 503 (model yoğun) döndürünce bir kez daha denenir ve başarılı olur', async () => {
+        let callCount = 0;
+        globalThis.fetch = vi.fn(async () => {
+            callCount++;
+            if (callCount === 1) {
+                return {
+                    ok: false,
+                    status: 503,
+                    text: async () => JSON.stringify({ error: { code: 503, status: 'UNAVAILABLE' } }),
+                };
+            }
+            return mockGeminiResponse(SAMPLE_RECIPES);
+        });
+
+        const recipes = await generateRecipes(fridgeItems, { diyetTercihi: 'normal' });
+
+        expect(callCount).toBe(2);
+        expect(recipes).toHaveLength(3);
+    });
 });
