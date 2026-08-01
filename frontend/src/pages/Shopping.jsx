@@ -2,14 +2,24 @@ import { useEffect, useState } from 'react';
 import {
   getShoppingList,
   addShoppingItem,
-  markShoppingItemBought,
   unmarkShoppingItemBought,
+  markShoppingItemBoughtAndAddToFridge,
   deleteShoppingItem,
 } from '../services/supabase';
 import { useAppStore } from '../store/useAppStore';
 import { useToastStore } from '../store/useToastStore';
 
 const BIRIMLER = ['adet', 'gram', 'kg', 'litre', 'ml', 'baş'];
+const KATEGORILER = [
+  'Süt Ürünleri',
+  'Sebze',
+  'Meyve',
+  'Et & Balık',
+  'Kuru Gıda',
+  'Yağ & Sos',
+  'Konserve',
+  'Diğer',
+];
 
 export default function Shopping() {
   const user = useAppStore((s) => s.user);
@@ -21,6 +31,11 @@ export default function Shopping() {
   const [birim, setBirim] = useState('adet');
   const [adding, setAdding] = useState(false);
 
+  const [fridgeModalItem, setFridgeModalItem] = useState(null);
+  const [fridgeKategori, setFridgeKategori] = useState(KATEGORILER[0]);
+  const [fridgeSkt, setFridgeSkt] = useState('');
+  const [savingFridge, setSavingFridge] = useState(false);
+
   function loadItems() {
     setLoading(true);
     getShoppingList(user.id)
@@ -31,9 +46,7 @@ export default function Shopping() {
 
   useEffect(() => {
     if (!user) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadItems();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   async function handleAdd(e) {
@@ -58,14 +71,40 @@ export default function Shopping() {
     }
   }
 
-  async function handleToggleBought(item) {
+  function handleCheckboxChange(item) {
+    if (item.satin_alindi) {
+      handleUnmark(item);
+    } else {
+      setFridgeModalItem(item);
+      setFridgeKategori(KATEGORILER[0]);
+      setFridgeSkt('');
+    }
+  }
+
+  async function handleUnmark(item) {
     try {
-      const updated = item.satin_alindi
-        ? await unmarkShoppingItemBought(item.id)
-        : await markShoppingItemBought(item.id);
+      const updated = await unmarkShoppingItemBought(item.id);
       setItems((prev) => prev.map((it) => (it.id === updated.id ? updated : it)));
     } catch (err) {
       console.error('Ürün güncellenemedi:', err);
+    }
+  }
+
+  async function handleConfirmAddToFridge(e) {
+    e.preventDefault();
+    setSavingFridge(true);
+    try {
+      const { updated } = await markShoppingItemBoughtAndAddToFridge(user.id, fridgeModalItem, {
+        kategori: fridgeKategori,
+        son_kullanma_tarihi: fridgeSkt || null,
+      });
+      setItems((prev) => prev.map((it) => (it.id === updated.id ? updated : it)));
+      addToast(`${fridgeModalItem.urun_adi} buzdolabına eklendi`);
+      setFridgeModalItem(null);
+    } catch (err) {
+      console.error('Ürün güncellenemedi:', err);
+    } finally {
+      setSavingFridge(false);
     }
   }
 
@@ -143,7 +182,7 @@ export default function Shopping() {
                 <ShoppingRow
                   key={item.id}
                   item={item}
-                  onToggle={() => handleToggleBought(item)}
+                  onToggle={() => handleCheckboxChange(item)}
                   onDelete={() => handleDelete(item)}
                 />
               ))}
@@ -162,13 +201,67 @@ export default function Shopping() {
                   <ShoppingRow
                     key={item.id}
                     item={item}
-                    onToggle={() => handleToggleBought(item)}
+                    onToggle={() => handleCheckboxChange(item)}
                     onDelete={() => handleDelete(item)}
                   />
                 ))}
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {fridgeModalItem && (
+        <div className="fixed inset-0 bg-ink/40 flex items-center justify-center px-4 z-10">
+          <div className="w-full max-w-sm bg-paper-card rounded-2xl shadow-lg p-6">
+            <h2 className="font-display text-lg text-ink mb-1">Buzdolabına Ekle</h2>
+            <p className="text-sm text-ink-faint mb-4">
+              "{fridgeModalItem.urun_adi}" için kategori ve son kullanma tarihini seç.
+            </p>
+            <form onSubmit={handleConfirmAddToFridge} className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium text-ink-soft mb-1">Kategori</label>
+                <select
+                  value={fridgeKategori}
+                  onChange={(e) => setFridgeKategori(e.target.value)}
+                  className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
+                >
+                  {KATEGORILER.map((k) => (
+                    <option key={k} value={k}>
+                      {k}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-ink-soft mb-1">Son Kullanma Tarihi</label>
+                <input
+                  type="date"
+                  value={fridgeSkt}
+                  onChange={(e) => setFridgeSkt(e.target.value)}
+                  className="w-full rounded-lg border border-line bg-paper px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-basil"
+                />
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setFridgeModalItem(null)}
+                  className="flex-1 text-sm font-medium rounded-lg py-2.5 border border-line text-ink-soft hover:bg-paper-hover"
+                >
+                  Vazgeç
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingFridge}
+                  className="flex-1 bg-basil hover:bg-basil-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
+                >
+                  {savingFridge ? 'Ekleniyor...' : 'Buzdolabına Ekle'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
     </div>

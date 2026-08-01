@@ -173,17 +173,18 @@ export async function deleteShoppingItem(itemId) {
 }
 
 /** Alışveriş listesindeki bir ürünü "satın alındı" işaretler ve buzdolabına ekler. */
-export async function markShoppingItemBoughtAndAddToFridge(userId, item) {
+export async function markShoppingItemBoughtAndAddToFridge(userId, item, fridgeDetails = {}) {
     const updated = await markShoppingItemBought(item.id);
     const fridgeItem = await addFridgeItem(userId, {
         urun_adi: item.urun_adi,
         miktar: item.miktar,
         birim: item.birim,
-        kategori: 'Diğer',
-        son_kullanma_tarihi: null,
+        kategori: fridgeDetails.kategori ?? 'Diğer',
+        son_kullanma_tarihi: fridgeDetails.son_kullanma_tarihi ?? null,
     });
     return { updated, fridgeItem };
 }
+
 
 // ── RAPORLAMA ─────────────────────────────────────────────────────────────────
 

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { generateRecipesForUser, AIServiceError } from '../services/ai';
+import { getFridgeItems } from '../services/supabase';
+import { getMissingIngredients, addMissingIngredientsToShoppingList } from '../services/shopping';
 import { useAppStore } from '../store/useAppStore';
+import { useToastStore } from '../store/useToastStore';
+
+
 
 const ERROR_MESSAGES = {
   TIMEOUT: 'AI yanıt vermedi, tekrar deneyin.',
@@ -17,6 +22,28 @@ export default function Recipes() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selected, setSelected] = useState(null);
+
+    const addToast = useToastStore((s) => s.addToast);
+  const [addingMissing, setAddingMissing] = useState(false);
+
+  async function handleAddMissingToShoppingList() {
+    setAddingMissing(true);
+    try {
+      const fridgeItems = await getFridgeItems(user.id);
+      const missing = getMissingIngredients(selected.malzeme, fridgeItems);
+      if (missing.length === 0) {
+        addToast('Eksik malzeme yok, hepsi buzdolabında');
+        return;
+      }
+      await addMissingIngredientsToShoppingList(user.id, missing);
+      addToast(`${missing.length} malzeme alışveriş listesine eklendi`);
+    } catch (err) {
+      console.error('Eksik malzemeler eklenemedi:', err);
+      addToast('Eklenemedi, tekrar deneyin', 'error');
+    } finally {
+      setAddingMissing(false);
+    }
+  }
 
   async function fetchRecipes(forceNew = false) {
     setLoading(true);
@@ -136,6 +163,14 @@ export default function Recipes() {
                 <li key={i}>{step}</li>
               ))}
             </ol>
+            <button
+              onClick={handleAddMissingToShoppingList}
+              disabled={addingMissing}
+              className="mt-5 w-full bg-basil hover:bg-basil-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
+            >
+              {addingMissing ? 'Ekleniyor...' : 'Eksik Malzemeleri Alışveriş Listesine Ekle'}
+            </button>
+
           </div>
         </div>
       )}
