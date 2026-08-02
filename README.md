@@ -278,6 +278,17 @@ Sprint 1 retrospektifinde belirlenen yapay zekâ entegrasyonu hedefi doğrultusu
 
 > `send-expiry-email`'i tetikleyen "E-posta ile hatırlat" butonu Fridge.jsx'e eklendi ve uçtan uca test edildi (Resend hesabı sandbox modunda olduğu için şu an sadece hesap sahibinin e-postasına gönderiliyor, domain doğrulanınca herkese açılacak).
 
+
+<img width="2558" height="1510" alt="Ekran görüntüsü 2026-08-02 222848" src="https://github.com/user-attachments/assets/cd734985-1c8a-46a2-87b0-ece8d6152402" />
+<img width="2558" height="1362" alt="Ekran görüntüsü 2026-08-02 222837" src="https://github.com/user-attachments/assets/8cd3e922-c239-4146-b679-3c3c0fc2c1f2" />
+<img width="2558" height="1466" alt="Ekran görüntüsü 2026-08-02 222812" src="https://github.com/user-attachments/assets/c5554365-b972-4078-bee3-07bd799ae102" />
+<img width="2554" height="1492" alt="Ekran görüntüsü 2026-08-02 222756" src="https://github.com/user-attachments/assets/cee6b06c-7160-413d-8e1d-fd77436bfa2a" />
+<img width="2536" height="1432" alt="Ekran görüntüsü 2026-08-02 222703" src="https://github.com/user-attachments/assets/7d0d56d1-40ba-4c1c-a48a-708e60c82458" />
+<img width="2558" height="1510" alt="Ekran görüntüsü 2026-08-02 222933" src="https://github.com/user-attachments/assets/4a254906-5a5e-4dad-af88-ceec2f3636d3" />
+<img width="2558" height="1492" alt="Ekran görüntüsü 2026-08-02 222919" src="https://github.com/user-attachments/assets/fa5619bc-6918-4463-9438-ac4f31f543a3" />
+<img width="2558" height="1492" alt="Ekran görüntüsü 2026-08-02 222900" src="https://github.com/user-attachments/assets/210d5dd4-2e65-4256-826a-a67ebf5dbe29" />
+
+
 ## Sprint Review
 
 Sprint 2'de bağımsız fonksiyonlar olarak teslim edilen AI ve raporlama servisleri, bu sprintte ilgili sayfalara bağlanarak uçtan uca çalışır hale getirildi. Kullanıcı artık buzdolabındaki malzemelerden tarif önerisi alabiliyor, eksik malzemeleri tek tıkla alışveriş listesine ekleyebiliyor, satın aldığı ürünleri buzdolabına aktarabiliyor ve israf/tasarruf durumunu grafiklerle görebiliyor. Ürün, Vercel üzerinde canlı olarak erişilebilir durumda.
