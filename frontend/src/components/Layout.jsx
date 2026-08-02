@@ -13,12 +13,14 @@ const NAV_LINKS = [
 
 export default function Layout() {
   const setUser = useAppStore((s) => s.setUser);
+  const setRecipes = useAppStore((s) => s.setRecipes);
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   async function handleLogout() {
     await signOut();
     setUser(null);
+    setRecipes(null);
     navigate('/login');
   }
 

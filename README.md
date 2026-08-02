@@ -223,7 +223,6 @@ Sprint 1 retrospektifinde belirlenen yapay zekâ entegrasyonu hedefi doğrultusu
 <img width="1848" height="1284" alt="Ekran görüntüsü 2026-08-02 214002" src="https://github.com/user-attachments/assets/91d5a7d1-5cdd-44f6-bcb1-41303becb3b3" />
 <img width="1810" height="1228" alt="Ekran görüntüsü 2026-08-02 213941" src="https://github.com/user-attachments/assets/5d070612-8be2-4859-b3d8-45a59a7e73c0" />
 
-
 ## Sprint Board Update
 
 > ⚠️ Bu bölüme GitHub Projects sprint board'unun Sprint 3 sonu ekran görüntüsü eklenecektir.
@@ -241,14 +240,32 @@ Sprint 1 retrospektifinde belirlenen yapay zekâ entegrasyonu hedefi doğrultusu
 
 **Kişi 2 — Frontend Entegrasyonu (büyük oranda tamamlandı):**
 
-- Recipes.jsx AI servisine bağlandı — tarif kartları, detay modalı, "başka öneri", hata mesajları çalışıyor.
-- Tarif detay modalına "alışveriş listesine ekle" butonu bağlandı (eksik malzeme fonksiyonunu kullanıyor).
-- Shopping.jsx ↔ Fridge.jsx entegrasyonu: satın alınan ürün, kategori/son kullanma tarihi seçilerek buzdolabına ekleniyor.
-- Report.jsx, Recharts ile kategori dağılımı grafiği ve israf/tüketim istatistiklerini gösteriyor (bu kapsamda `israf_log` tablosu ve `getWasteHistory` sorgusu eklendi).
-- Toast bildirim bileşeni tüm CRUD işlemlerine bağlandı.
-- Genel tasarım yenilemesi ve mobil responsive düzeltmesi tamamlandı.
+*AI Tarif Entegrasyonu*
+- Recipes.jsx, `services/ai.js`'e bağlandı: tarif öner butonu, skeleton loader, hata koduna göre kullanıcı mesajları, tarif detay modalı.
+- "Sadece buzdolabındakileri kullan" ve "tarihi yaklaşanları önceliklendir" için açılıp kapanabilen ayar butonları eklendi — AI prompt'u seçime göre değişiyor.
+- Önerilen tarifler artık global state'te tutuluyor, sayfa değiştirince kaybolmuyor.
 
-> Kalan tek madde: bozulacak ürün tespit edildiğinde `send-expiry-email`'i tetikleyen buton/akış Fridge.jsx'e henüz bağlanmadı.
+*Alışveriş ↔ Buzdolabı Entegrasyonu*
+- Alışveriş listesinde "satın alındı" işaretlenince ürün otomatik buzdolabına ekleniyor; kategori ve son kullanma tarihi kullanıcıya soruluyor.
+- Tarif detayında eksik malzemeleri tek tıkla alışveriş listesine ekleme butonu.
+
+*Raporlama*
+- Report.jsx gerçek veriyle dolduruldu: Recharts ile kategori dağılımı grafiği, tasarruf istatistikleri.
+- Yeni `israf_log` tablosu eklendi — ürün silinince otomatik "tüketildi" / "israf edildi" olarak kaydediliyor; Report sayfası artık sadece anlık dolap durumunu değil, bu ay gerçekleşen tüketim/israf sayılarını da gösteriyor.
+
+*Buzdolabı Sayfası*
+- Ürün kartlarında 3 durumlu renk kodlama: süresi geçmiş (gri), yaklaşan (kırmızı), vakti olan (yeşil).
+- "Süresi geçmiş" ve "yaklaşan" ürün sayıları artık ayrı banner'larda gösteriliyor.
+
+*Genel UX*
+- Toast bildirim sistemi (`useToastStore` + `ToastContainer`) — ürün ekleme/silme/güncelleme ve profil kaydetmede kullanılıyor.
+- Mobil responsive düzeltmeler: üst menü hamburger menüye dönüşüyor, formlar dar ekranda taşmıyor.
+
+*Hata Düzeltmeleri*
+- Gemini model adı güncel olmayan `gemini-2.5-flash`'tan aktif `gemini-3.6-flash`'a güncellendi.
+- `signUp` fonksiyonundaki sessiz hata giderildi — `users` tablosuna profil eklenemezse artık hata fırlatılıp kullanıcıya gösteriliyor (önceden hesap görünüşte oluşuyor ama profil satırı sessizce oluşmuyordu).
+
+> `send-expiry-email`'i tetikleyen "E-posta ile hatırlat" butonu Fridge.jsx'e eklendi ve uçtan uca test edildi (Resend hesabı sandbox modunda olduğu için şu an sadece hesap sahibinin e-postasına gönderiliyor, domain doğrulanınca herkese açılacak).
 
 ## Sprint Review
 
@@ -258,4 +275,4 @@ Sprint 2'de bağımsız fonksiyonlar olarak teslim edilen AI ve raporlama servis
 
 - Backend fonksiyonlarının Sprint 2'de bağımsız ve test edilebilir şekilde teslim edilmesi, Sprint 3'teki entegrasyonu hızlandırdı.
 - Raporlama için şemada tutulmayan geçmiş veri ihtiyacı (`israf_log` tablosu) sprint içinde fark edilip eklendi.
-- Son sprint kapsamında e-posta bildiriminin UI'a bağlanması tamamlanamadı; final teslim öncesi tamamlanması planlanıyor.w
+- E-posta bildiriminin UI'a bağlanması tamamlandı; Edge Function'ın yetkilendirme modu (`publishable` → `user`) düzeltilerek uçtan uca çalışır hale getirildi.

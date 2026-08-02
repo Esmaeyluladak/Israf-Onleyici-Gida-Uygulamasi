@@ -195,15 +195,13 @@ export default function Recipes() {
                 <li key={i}>{step}</li>
               ))}
             </ol>
-                        {!strictFridgeOnly && (
-              <button
-                onClick={handleAddMissingToShoppingList}
-                disabled={addingMissing}
-                className="mt-5 w-full bg-basil hover:bg-basil-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
-              >
-                {addingMissing ? 'Ekleniyor...' : 'Eksik Malzemeleri Alışveriş Listesine Ekle'}
-              </button>
-            )}
+            <button
+              onClick={handleAddMissingToShoppingList}
+              disabled={addingMissing}
+              className="mt-5 w-full bg-basil hover:bg-basil-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
+            >
+              {addingMissing ? 'Ekleniyor...' : 'Eksik Malzemeleri Alışveriş Listesine Ekle'}
+            </button>
           </div>
         </div>
       )}

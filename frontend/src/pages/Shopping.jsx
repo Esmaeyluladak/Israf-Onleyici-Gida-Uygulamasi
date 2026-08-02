@@ -46,7 +46,9 @@ export default function Shopping() {
 
   useEffect(() => {
     if (!user) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadItems();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   async function handleAdd(e) {

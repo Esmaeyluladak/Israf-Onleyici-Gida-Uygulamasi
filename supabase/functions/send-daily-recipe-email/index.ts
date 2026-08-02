@@ -58,7 +58,7 @@ function buildEmailHtml(isim: string | undefined, recipes: Recipe[]): string {
 }
 
 export default {
-  fetch: withSupabase({ auth: "publishable" }, async (req, _ctx) => {
+  fetch: withSupabase({ auth: "user" }, async (req, _ctx) => {
     if (req.method !== "POST") {
       return Response.json({ success: false, error: "Sadece POST desteklenir" }, { status: 405 });
     }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  supabase,
   getFridgeItems,
   addFridgeItem,
   updateFridgeItem,
@@ -87,6 +88,7 @@ export default function Fridge() {
   const [modalItem, setModalItem] = useState(null); // { ...emptyForm } for add, or existing item for edit
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   function loadItems() {
     setLoading(true);
@@ -111,13 +113,30 @@ export default function Fridge() {
     [items]
   );
 
-  const expiringCount = useMemo(
+  const expiringItems = useMemo(
     () => items.filter((it) => {
       const d = daysUntil(it.son_kullanma_tarihi);
       return d !== null && d >= 0 && d <= 3;
-    }).length,
+    }),
     [items]
   );
+  const expiringCount = expiringItems.length;
+
+  async function handleSendExpiryEmail() {
+    setSendingEmail(true);
+    try {
+      const { error } = await supabase.functions.invoke('send-expiry-email', {
+        body: { to: user.email, items: expiringItems },
+      });
+      if (error) throw error;
+      addToast('Hatırlatma e-postası gönderildi');
+    } catch (err) {
+      console.error('E-posta gönderilemedi:', err);
+      addToast('E-posta gönderilemedi, tekrar deneyin', 'error');
+    } finally {
+      setSendingEmail(false);
+    }
+  }
 
 
   const grouped = useMemo(() => {
@@ -193,8 +212,15 @@ export default function Fridge() {
             </div>
           )}
           {expiringCount > 0 && (
-            <div className="text-sm text-tomato-deep bg-tomato-light border border-tomato/25 rounded-lg px-4 py-3">
-              {expiringCount} ürünün süresi yaklaşıyor
+            <div className="flex items-center justify-between gap-3 text-sm text-tomato-deep bg-tomato-light border border-tomato/25 rounded-lg px-4 py-3">
+              <span>{expiringCount} ürünün süresi yaklaşıyor</span>
+              <button
+                onClick={handleSendExpiryEmail}
+                disabled={sendingEmail}
+                className="shrink-0 text-xs font-medium underline decoration-tomato-deep/40 hover:no-underline disabled:opacity-50"
+              >
+                {sendingEmail ? 'Gönderiliyor...' : 'E-posta ile hatırlat'}
+              </button>
             </div>
           )}
         </div>
