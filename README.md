@@ -124,7 +124,7 @@ Sprint sonunda ürün fikri ve proje kapsamı ekip tarafından değerlendirilmi�
 - E-posta bildirimi (Resend) — "ürün bozulmak üzere" maili
 - Fonksiyon handoff notu + Sprint 1 review/retro belgesi
 
-> Not: `users`/`fridge_items` tabloları, RLS, auth ve fridge CRUD fonksiyonları, 25 mock ürün seed'i Sprint 1'de tamamlanmış durumda — bu listede yok.
+> Not: `users`/`fridge_items` tabloları, RLS, auth ve fridge CRUD fonksiyonları, 25 mock ürün seed'i Sprint 1'de tamamlanmış durumda.
 
 👤 **Kişi 2 — Tüm React Arayüzü**
 - react-router-dom + zustand kurulumu, `pages/` / `components/` / `services/` klasör yapısı
@@ -218,14 +218,25 @@ Sprint 1 retrospektifinde belirlenen yapay zekâ entegrasyonu hedefi doğrultusu
 ## Daily Scrum Notları
 
 <img width="1836" height="1440" alt="Ekran görüntüsü 2026-08-02 214105" src="https://github.com/user-attachments/assets/d9a54f3e-7016-4135-89b2-f0d45c004fa6" />
+
 <img width="1836" height="1460" alt="Ekran görüntüsü 2026-08-02 214053" src="https://github.com/user-attachments/assets/cee85fb0-fcad-44bb-a00a-5d94c0569a47" />
+
 <img width="1848" height="1338" alt="Ekran görüntüsü 2026-08-02 214021" src="https://github.com/user-attachments/assets/b5424e77-7595-4d19-a430-9b18020d2c3a" />
+
 <img width="1848" height="1284" alt="Ekran görüntüsü 2026-08-02 214002" src="https://github.com/user-attachments/assets/91d5a7d1-5cdd-44f6-bcb1-41303becb3b3" />
+
 <img width="1810" height="1228" alt="Ekran görüntüsü 2026-08-02 213941" src="https://github.com/user-attachments/assets/5d070612-8be2-4859-b3d8-45a59a7e73c0" />
 
 ## Sprint Board Update
 
-> ⚠️ Bu bölüme GitHub Projects sprint board'unun Sprint 3 sonu ekran görüntüsü eklenecektir.
+<img width="1500" height="1226" alt="Ekran görüntüsü 2026-08-02 222034" src="https://github.com/user-attachments/assets/8c8aba43-4906-451d-b207-eca1c6c83867" />
+
+<img width="1444" height="1228" alt="Ekran görüntüsü 2026-08-02 222018" src="https://github.com/user-attachments/assets/c394515b-0193-42c5-957c-ac29efbb1782" />
+
+<img width="1500" height="1344" alt="Ekran görüntüsü 2026-08-02 222059" src="https://github.com/user-attachments/assets/d4e996f1-667b-4553-90f9-9c79b8e5a122" />
+
+<img width="1444" height="1310" alt="Ekran görüntüsü 2026-08-02 222050" src="https://github.com/user-attachments/assets/662c4442-1e03-4e83-900e-7dde57517b36" />
+
 
 ## Ürün Durumu
 
@@ -238,7 +249,7 @@ Sprint 1 retrospektifinde belirlenen yapay zekâ entegrasyonu hedefi doğrultusu
 - `ai.js` için 6 test senaryosu (vitest) — diyet/kalori kombinasyonları ve hata yolları dahil, hepsi geçiyor.
 - Proje Vercel'e deploy edildi: [frontend-pi-nine-40.vercel.app](https://frontend-pi-nine-40.vercel.app)
 
-**Kişi 2 — Frontend Entegrasyonu (büyük oranda tamamlandı):**
+**Kişi 2 — Frontend Entegrasyonu (tamamlandı):**
 
 *AI Tarif Entegrasyonu*
 - Recipes.jsx, `services/ai.js`'e bağlandı: tarif öner butonu, skeleton loader, hata koduna göre kullanıcı mesajları, tarif detay modalı.
