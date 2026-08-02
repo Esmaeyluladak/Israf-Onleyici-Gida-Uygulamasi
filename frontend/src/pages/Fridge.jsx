@@ -30,11 +30,11 @@ function daysUntil(dateStr) {
 }
 
 function bandClasses(days) {
-  if (days === null) return 'border-line bg-paper-card';
+  if (days === null || days < 0) return 'border-ink-faint/30 bg-paper-hover';
   if (days <= 3) return 'border-tomato/30 bg-tomato-light';
-  if (days <= 7) return 'border-saffron/30 bg-saffron-light';
-  return 'border-line bg-paper-card';
+  return 'border-basil/30 bg-basil-light';
 }
+
 
 /** Ürünün son kullanma tarihini, bakkal etiketi gibi damgalanmış bir rozette gösterir. */
 function StampBadge({ days }) {
@@ -47,8 +47,8 @@ function StampBadge({ days }) {
     );
   }
 
-  const toneClasses =
-    days <= 3 ? 'border-tomato text-tomato' : days <= 7 ? 'border-saffron text-saffron-deep' : 'border-basil text-basil-deep';
+    const toneClasses =
+    days < 0 ? 'border-ink-faint text-ink-faint' : days <= 3 ? 'border-tomato text-tomato' : 'border-basil text-basil-deep';
 
   let big = String(days);
   let small = 'GÜN';
@@ -103,13 +103,22 @@ export default function Fridge() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const expiringCount = useMemo(
+    const expiredCount = useMemo(
     () => items.filter((it) => {
       const d = daysUntil(it.son_kullanma_tarihi);
-      return d !== null && d <= 3;
+      return d !== null && d < 0;
     }).length,
     [items]
   );
+
+  const expiringCount = useMemo(
+    () => items.filter((it) => {
+      const d = daysUntil(it.son_kullanma_tarihi);
+      return d !== null && d >= 0 && d <= 3;
+    }).length,
+    [items]
+  );
+
 
   const grouped = useMemo(() => {
     const map = {};
@@ -153,7 +162,7 @@ export default function Fridge() {
   async function handleDelete() {
     setSaving(true);
     try {
-      await deleteFridgeItem(deleteTarget.id);
+      await deleteFridgeItem(user.id, deleteTarget);
       setItems((prev) => prev.filter((it) => it.id !== deleteTarget.id));
       addToast('Ürün silindi');
       setDeleteTarget(null);
@@ -176,11 +185,21 @@ export default function Fridge() {
         </button>
       </div>
 
-      {expiringCount > 0 && (
-        <div className="mb-6 text-sm text-tomato-deep bg-tomato-light border border-tomato/25 rounded-lg px-4 py-3">
-          {expiringCount} ürünün süresi yaklaşıyor
+            {(expiredCount > 0 || expiringCount > 0) && (
+        <div className="mb-6 space-y-2">
+          {expiredCount > 0 && (
+            <div className="text-sm text-ink-faint bg-paper-hover border border-ink-faint/25 rounded-lg px-4 py-3">
+              {expiredCount} ürünün süresi geçmiş
+            </div>
+          )}
+          {expiringCount > 0 && (
+            <div className="text-sm text-tomato-deep bg-tomato-light border border-tomato/25 rounded-lg px-4 py-3">
+              {expiringCount} ürünün süresi yaklaşıyor
+            </div>
+          )}
         </div>
       )}
+
 
       {loading ? (
         <p className="text-ink-faint">Yükleniyor...</p>

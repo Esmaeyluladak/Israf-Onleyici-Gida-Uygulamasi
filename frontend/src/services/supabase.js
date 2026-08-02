@@ -111,13 +111,34 @@ export async function updateFridgeItem(itemId, updates) {
     return data;
 }
 
-export async function deleteFridgeItem(itemId) {
+/** Ürünü buzdolabından siler ve israf_log'a otomatik kayıt düşer.
+ *  SKT'si geçmişse "israf_edildi", geçmemişse "tuketildi" olarak işaretlenir. */
+export async function deleteFridgeItem(userId, item) {
     const { error } = await supabase
         .from('fridge_items')
         .delete()
-        .eq('id', itemId);
+        .eq('id', item.id);
     if (error) throw error;
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = item.son_kullanma_tarihi
+        ? Math.round((new Date(item.son_kullanma_tarihi) - today) / (1000 * 60 * 60 * 24))
+        : null;
+    const durum = days !== null && days < 0 ? 'israf_edildi' : 'tuketildi';
+
+    const { error: logError } = await supabase.from('israf_log').insert({
+        user_id: userId,
+        urun_adi: item.urun_adi,
+        kategori: item.kategori,
+        miktar: item.miktar,
+        birim: item.birim,
+        durum,
+        son_kullanma_tarihi: item.son_kullanma_tarihi,
+    });
+    if (logError) console.error('İsraf log kaydı oluşturulamadı:', logError);
 }
+
 
 // ── ALIŞVERİŞ LİSTESİ ────────────────────────────────────────────────────────
 
@@ -238,5 +259,25 @@ export async function getSavingsStats(userId) {
     return {
         planliAlisverisSayisi: satinAlinan.length,
         bekleyenUrunSayisi: shoppingList.length - satinAlinan.length,
+    };
+}
+
+/** Gerçek tüketim/israf geçmişi — israf_log tablosundan, bu ayki kayıtlara göre. */
+export async function getWasteHistory(userId) {
+    const { data, error } = await supabase
+        .from('israf_log')
+        .select('*')
+        .eq('user_id', userId)
+        .order('silinme_tarihi', { ascending: true });
+    if (error) throw error;
+
+    const today = new Date();
+    const buAyBaslangic = new Date(today.getFullYear(), today.getMonth(), 1);
+    const buAyKayitlar = data.filter((log) => new Date(log.silinme_tarihi) >= buAyBaslangic);
+
+    return {
+        buAyTuketilen: buAyKayitlar.filter((log) => log.durum === 'tuketildi').length,
+        buAyIsrafEdilen: buAyKayitlar.filter((log) => log.durum === 'israf_edildi').length,
+        toplamKayit: data.length,
     };
 }

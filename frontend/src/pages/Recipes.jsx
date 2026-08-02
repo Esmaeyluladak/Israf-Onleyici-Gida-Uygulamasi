@@ -18,10 +18,14 @@ const ERROR_MESSAGES = {
 
 export default function Recipes() {
   const user = useAppStore((s) => s.user);
-  const [recipes, setRecipes] = useState(null);
+  const recipes = useAppStore((s) => s.recipes);
+  const setRecipes = useAppStore((s) => s.setRecipes);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selected, setSelected] = useState(null);
+  const [strictFridgeOnly, setStrictFridgeOnly] = useState(true);
+  const [prioritizeExpiring, setPrioritizeExpiring] = useState(true);
+
 
     const addToast = useToastStore((s) => s.addToast);
   const [addingMissing, setAddingMissing] = useState(false);
@@ -45,11 +49,15 @@ export default function Recipes() {
     }
   }
 
-  async function fetchRecipes(forceNew = false) {
+    async function fetchRecipes(forceNew = false) {
     setLoading(true);
     setErrorMsg('');
     try {
-      const data = await generateRecipesForUser(user.id, { skipCache: forceNew });
+      const data = await generateRecipesForUser(user.id, {
+        skipCache: forceNew,
+        strictFridgeOnly,
+        ...(prioritizeExpiring ? {} : { expiringItems: [] }),
+      });
       setRecipes(data);
     } catch (err) {
       console.error('Tarif önerisi alınamadı:', err);
@@ -65,7 +73,7 @@ export default function Recipes() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-4">
         <h1 className="font-display text-2xl text-ink">Tarifler</h1>
         {recipes && !loading && (
           <button
@@ -77,6 +85,30 @@ export default function Recipes() {
         )}
       </div>
 
+      <div className="flex flex-wrap gap-2 mb-6">
+        <button
+          type="button"
+          onClick={() => setStrictFridgeOnly((v) => !v)}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            strictFridgeOnly
+              ? 'bg-basil-light text-basil-deep border-basil/30'
+              : 'bg-paper-card text-ink-faint border-line'
+          }`}
+        >
+          Sadece buzdolabındakileri kullan
+        </button>
+        <button
+          type="button"
+          onClick={() => setPrioritizeExpiring((v) => !v)}
+          className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            prioritizeExpiring
+              ? 'bg-tomato-light text-tomato-deep border-tomato/30'
+              : 'bg-paper-card text-ink-faint border-line'
+          }`}
+        >
+          Tarihi yaklaşanları önceliklendir
+        </button>
+      </div>
       {!recipes && !loading && !errorMsg && (
         <div className="bg-paper-card border border-line rounded-2xl p-12 text-center">
           <div className="w-12 h-12 rounded-full bg-basil-light text-2xl flex items-center justify-center mx-auto mb-4">
@@ -163,14 +195,15 @@ export default function Recipes() {
                 <li key={i}>{step}</li>
               ))}
             </ol>
-            <button
-              onClick={handleAddMissingToShoppingList}
-              disabled={addingMissing}
-              className="mt-5 w-full bg-basil hover:bg-basil-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
-            >
-              {addingMissing ? 'Ekleniyor...' : 'Eksik Malzemeleri Alışveriş Listesine Ekle'}
-            </button>
-
+                        {!strictFridgeOnly && (
+              <button
+                onClick={handleAddMissingToShoppingList}
+                disabled={addingMissing}
+                className="mt-5 w-full bg-basil hover:bg-basil-deep disabled:opacity-50 text-paper-card text-sm font-medium rounded-lg py-2.5 transition-colors"
+              >
+                {addingMissing ? 'Ekleniyor...' : 'Eksik Malzemeleri Alışveriş Listesine Ekle'}
+              </button>
+            )}
           </div>
         </div>
       )}

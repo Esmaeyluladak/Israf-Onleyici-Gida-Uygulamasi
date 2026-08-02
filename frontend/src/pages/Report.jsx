@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { getFridgeReport, getSavingsStats } from '../services/supabase';
+import { getFridgeReport, getSavingsStats, getWasteHistory } from '../services/supabase';
 import { useAppStore } from '../store/useAppStore';
 
 const CHART_COLORS = ['#33513b', '#c98a25', '#c1442d', '#5f6350', '#8a5d17', '#223528'];
@@ -24,21 +24,24 @@ export default function Report() {
   const user = useAppStore((s) => s.user);
   const [report, setReport] = useState(null);
   const [savings, setSavings] = useState(null);
+  const [waste, setWaste] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
-    Promise.all([getFridgeReport(user.id), getSavingsStats(user.id)])
-      .then(([reportData, savingsData]) => {
+        Promise.all([getFridgeReport(user.id), getSavingsStats(user.id), getWasteHistory(user.id)])
+      .then(([reportData, savingsData, wasteData]) => {
         setReport(reportData);
         setSavings(savingsData);
+        setWaste(wasteData);
       })
+
       .catch((err) => console.error('Rapor yüklenemedi:', err))
       .finally(() => setLoading(false));
   }, [user]);
 
   if (loading) return <p className="text-ink-faint">Yükleniyor...</p>;
-  if (!report || !savings) {
+    if (!report || !savings || !waste) {
     return (
       <div className="bg-paper-card border border-line rounded-2xl p-8 text-center">
         <p className="text-ink-faint text-sm">Rapor yüklenemedi.</p>
@@ -55,11 +58,16 @@ export default function Report() {
     <div>
       <h1 className="font-display text-2xl text-ink mb-6">Rapor</h1>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         <StatTile label="Toplam Ürün" value={report.toplamUrun} tone="ink" />
         <StatTile label="Süresi Geçmiş" value={report.suresiGecmisUrun} tone="tomato" />
         <StatTile label="Yakında Bozulacak" value={report.yakindaBozulacakUrun} tone="saffron" />
         <StatTile label="Bu Ay Eklenen" value={report.buAyEklenenUrun} tone="basil" />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 mb-8">
+        <StatTile label="Bu Ay Tüketilen" value={waste.buAyTuketilen} tone="basil" />
+        <StatTile label="Bu Ay İsraf Edilen" value={waste.buAyIsrafEdilen} tone="tomato" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

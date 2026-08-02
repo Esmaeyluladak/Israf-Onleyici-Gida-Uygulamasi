@@ -56,7 +56,7 @@ function buildIngredientsList(fridgeItems) {
  * Tam prompt metnini oluşturur: temel talimat + diyet/bozulma/kalori varyasyonları + JSON format talimatı.
  */
 export function buildPrompt(fridgeItems, options = {}) {
-    const { expiringItems, diyetTercihi, kaloriHedefi, gunlukYakitKalori } = options;
+    const { expiringItems, diyetTercihi, kaloriHedefi, gunlukYakitKalori, strictFridgeOnly = true } = options;
 
     const malzemeler = buildIngredientsList(fridgeItems);
     const clauses = [
@@ -65,15 +65,20 @@ export function buildPrompt(fridgeItems, options = {}) {
         buildCalorieClause(kaloriHedefi, gunlukYakitKalori),
     ].filter(Boolean);
 
+    const kisitlamaCumlesi = strictFridgeOnly
+        ? 'Sadece buzdolabındaki malzemeleri veya yaygın temel mutfak malzemelerini (tuz, su, yağ gibi) kullan.'
+        : 'Buzdolabındaki malzemeleri önceliklendir, ama gerekirse tarife uygun, kolayca bulunabilecek 1-2 ek malzeme de önerebilirsin.';
+
     return [
         `Aşağıdaki buzdolabı malzemelerinden tam olarak ${RECIPE_COUNT} farklı yemek tarifi öner: ${malzemeler}.`,
         ...clauses,
-        'Sadece buzdolabındaki malzemeleri veya yaygın temel mutfak malzemelerini (tuz, su, yağ gibi) kullan.',
+        kisitlamaCumlesi,
         'Yanıtı SADECE JSON dizisi olarak ver, başka hiçbir açıklama ekleme. Her tarif şu alanlara sahip olmalı: ' +
             '"ad" (string, tarif adı), "malzeme" (string dizisi), "süre" (number, dakika cinsinden hazırlama süresi), ' +
             '"kalori" (number, porsiyon başı tahmini kalori), "adımlar" (string dizisi, yapılış adımları).',
     ].join('\n');
 }
+
 
 // ── GEMINI İSTEK ŞEMASI ───────────────────────────────────────────────────────
 
