@@ -192,3 +192,70 @@ Sprint 1 retrospektifinde belirlenen yapay zekâ entegrasyonu hedefi doğrultusu
 
 # Sprint 3
 
+## Sprint Notları
+
+Üçüncü ve son sprintte, Sprint 2'de bağımsız olarak teslim edilen servisler (AI tarif önerisi, e-posta bildirimi) ilgili sayfalara bağlandı; ayrıca alışveriş↔buzdolabı entegrasyonu, israf/tasarruf raporlaması ve genel arayüz cilalaması tamamlandı. Görevler yine "Backend + Raporlama + Deploy" ve "Frontend Entegrasyonu" olmak üzere iki geliştiriciye dağıtıldı.
+
+## Backlog Dağıtma Mantığı
+
+👤 **Kişi 1 — Backend + Raporlama + Deploy**
+- Alışveriş mantığı: tarif malzemeleri ile buzdolabını karşılaştırıp eksikleri döndüren fonksiyon
+- "Satın alındı" → buzdolabına otomatik ekleme fonksiyonu
+- Raporlama sorguları: israf analizi, tasarruf istatistiği, aylık özet
+- Günlük hatırlatma e-postası ("Bugün ne pişirsek?") — mevcut Edge Function'a benzer yeni bir fonksiyon
+- AI yanıt cache (aynı malzeme listesi için tekrar çağırmama)
+- 5 farklı senaryo testi (diyet + kalori kombinasyonları) — ai.js için
+- Vercel'e deploy + env variable'ları ayarlama + README'ye deploy linki ekleme
+
+👤 **Kişi 2 — Frontend Entegrasyonu**
+- Recipes.jsx — `generateRecipesForUser` çağrısı, kart grid, tarif detay modalı, skeleton loader, "başka öneri" butonu, `AIServiceError` kodlarına göre kullanıcı mesajları
+- Fridge.jsx'e bozulacak ürün tespit edilince e-posta bildirimini tetikleyen akış
+- Toast bildirim bileşeni
+- Report.jsx — Recharts ile israf/tasarruf görselleştirmesi
+- Tarif detay modalına "alışveriş listesine ekle" butonu
+- Mobil responsive son kontrol + genel UX polish
+
+## Daily Scrum Notları
+
+<img width="1836" height="1440" alt="Ekran görüntüsü 2026-08-02 214105" src="https://github.com/user-attachments/assets/d9a54f3e-7016-4135-89b2-f0d45c004fa6" />
+<img width="1836" height="1460" alt="Ekran görüntüsü 2026-08-02 214053" src="https://github.com/user-attachments/assets/cee85fb0-fcad-44bb-a00a-5d94c0569a47" />
+<img width="1848" height="1338" alt="Ekran görüntüsü 2026-08-02 214021" src="https://github.com/user-attachments/assets/b5424e77-7595-4d19-a430-9b18020d2c3a" />
+<img width="1848" height="1284" alt="Ekran görüntüsü 2026-08-02 214002" src="https://github.com/user-attachments/assets/91d5a7d1-5cdd-44f6-bcb1-41303becb3b3" />
+<img width="1810" height="1228" alt="Ekran görüntüsü 2026-08-02 213941" src="https://github.com/user-attachments/assets/5d070612-8be2-4859-b3d8-45a59a7e73c0" />
+
+
+## Sprint Board Update
+
+> ⚠️ Bu bölüme GitHub Projects sprint board'unun Sprint 3 sonu ekran görüntüsü eklenecektir.
+
+## Ürün Durumu
+
+**Kişi 1 — Backend + Raporlama + Deploy (tamamlandı):**
+
+- `services/shopping.js` — `getMissingIngredients`, tarif malzemelerini buzdolabıyla karşılaştırıp eksikleri bulur (temel mutfak malzemeleri hariç tutulur).
+- `supabase.js` — `markShoppingItemBoughtAndAddToFridge` (satın alınan ürünü buzdolabına otomatik ekler), `getFridgeReport` ve `getSavingsStats` (israf riski, kategori dağılımı, planlı alışveriş istatistiği).
+- `supabase/functions/send-daily-recipe-email` — "Bugün ne pişirsek?" günlük tarif e-postası Edge Function'ı, `send-expiry-email` ile aynı desende.
+- `services/ai.js` — aynı malzeme/opsiyon kombinasyonu için 10 dakikalık yanıt cache'i; Gemini'nin geçici "model yoğun" (503) hatasında otomatik yeniden deneme.
+- `ai.js` için 6 test senaryosu (vitest) — diyet/kalori kombinasyonları ve hata yolları dahil, hepsi geçiyor.
+- Proje Vercel'e deploy edildi: [frontend-pi-nine-40.vercel.app](https://frontend-pi-nine-40.vercel.app)
+
+**Kişi 2 — Frontend Entegrasyonu (büyük oranda tamamlandı):**
+
+- Recipes.jsx AI servisine bağlandı — tarif kartları, detay modalı, "başka öneri", hata mesajları çalışıyor.
+- Tarif detay modalına "alışveriş listesine ekle" butonu bağlandı (eksik malzeme fonksiyonunu kullanıyor).
+- Shopping.jsx ↔ Fridge.jsx entegrasyonu: satın alınan ürün, kategori/son kullanma tarihi seçilerek buzdolabına ekleniyor.
+- Report.jsx, Recharts ile kategori dağılımı grafiği ve israf/tüketim istatistiklerini gösteriyor (bu kapsamda `israf_log` tablosu ve `getWasteHistory` sorgusu eklendi).
+- Toast bildirim bileşeni tüm CRUD işlemlerine bağlandı.
+- Genel tasarım yenilemesi ve mobil responsive düzeltmesi tamamlandı.
+
+> Kalan tek madde: bozulacak ürün tespit edildiğinde `send-expiry-email`'i tetikleyen buton/akış Fridge.jsx'e henüz bağlanmadı.
+
+## Sprint Review
+
+Sprint 2'de bağımsız fonksiyonlar olarak teslim edilen AI ve raporlama servisleri, bu sprintte ilgili sayfalara bağlanarak uçtan uca çalışır hale getirildi. Kullanıcı artık buzdolabındaki malzemelerden tarif önerisi alabiliyor, eksik malzemeleri tek tıkla alışveriş listesine ekleyebiliyor, satın aldığı ürünleri buzdolabına aktarabiliyor ve israf/tasarruf durumunu grafiklerle görebiliyor. Ürün, Vercel üzerinde canlı olarak erişilebilir durumda.
+
+## Sprint Retrospective
+
+- Backend fonksiyonlarının Sprint 2'de bağımsız ve test edilebilir şekilde teslim edilmesi, Sprint 3'teki entegrasyonu hızlandırdı.
+- Raporlama için şemada tutulmayan geçmiş veri ihtiyacı (`israf_log` tablosu) sprint içinde fark edilip eklendi.
+- Son sprint kapsamında e-posta bildiriminin UI'a bağlanması tamamlanamadı; final teslim öncesi tamamlanması planlanıyor.w
