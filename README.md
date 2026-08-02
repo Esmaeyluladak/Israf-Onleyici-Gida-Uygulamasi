@@ -237,6 +237,7 @@ Sprint 1 retrospektifinde belirlenen yapay zekâ entegrasyonu hedefi doğrultusu
 
 <img width="1444" height="1310" alt="Ekran görüntüsü 2026-08-02 222050" src="https://github.com/user-attachments/assets/662c4442-1e03-4e83-900e-7dde57517b36" />
 
+https://github.com/users/Esmaeyluladak/projects/1
 
 ## Ürün Durumu
 
